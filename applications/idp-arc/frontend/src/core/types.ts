@@ -87,6 +87,9 @@ export interface RunCheckpoint {
   upload?: UploadCheckpoint
   /** The upload, finished. */
   stored?: StoredObject
+  /** The folder in the uploaded zip that holds all its files (uploadRoot); the notebooks read
+   *  `inputs/<it>`. Absent: they read `inputs/`. */
+  inputFolder?: string
   workspaceId?: number
   /** The workspace is recorded with the upload (in the dandiset's metadata). */
   workspaceRecorded?: boolean

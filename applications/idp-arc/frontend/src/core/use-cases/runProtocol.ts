@@ -8,7 +8,8 @@ import type { BidsConfig } from '../bids/convert'
 import { parseRepoZipUrl, repoPage } from '../protocolRepo'
 import { RUN_SETTINGS } from '../runSettings'
 import { DONE_EARLIER, UserFacingError, userMessage } from '../userMessages'
-import { workspaceLayout } from '../workspaceLayout'
+import { uploadRoot, workspaceLayout } from '../workspaceLayout'
+import { readZipIndex } from '../zipStream'
 import { inStep, pollUntil, RunProgress, type OnRunState } from './runProgress'
 
 export type { OnRunState } from './runProgress'
@@ -101,6 +102,18 @@ const REPOSITORY_SETUP = {
   pythonPath: ['scripts'],
   /** Candidates; OSB uses the first the repository has. */
   install: ['scripts/install.py', 'scripts/setup.py', 'scripts/pyproject.toml'],
+}
+
+/** The folder a zip upload's files are all in (uploadRoot); '' for any other file, or a zip that
+ *  can't be read (the notebooks then read `inputs/`, as before). */
+async function uploadFolderOf(file: File): Promise<string> {
+  if (!file.name.toLowerCase().endsWith('.zip')) return ''
+  try {
+    const index = await readZipIndex(file)
+    return index ? uploadRoot(index.names) : ''
+  } catch {
+    return ''
+  }
 }
 
 /** Checkpoint fields that make the next attempt import into a new run folder. */
@@ -202,7 +215,8 @@ export function createRunProtocolUseCase(
         doneEarlier(RUN_STEP.upload)
       } else if (file) {
         stored = await inStep(RUN_STEP.upload, () => uploadFile(file, userId))
-        save({ stored })
+        const inputFolder = await uploadFolderOf(file)
+        save({ stored, ...(inputFolder ? { inputFolder } : {}) })
       }
       // The MAABCD copy: its own step, which never stops the run.
       if (sharesCopy) await shareWithMaabcd(stored)
@@ -445,8 +459,9 @@ export function createRunProtocolUseCase(
         },
         notebooks,
         // The notebooks' INPUT_DIR and OUTPUT_DIR parameters: they read the upload and write their
-        // results in the run's folder. Without an upload they use their own example data.
-        inputDir: hasData ? layout.inputs : undefined,
+        // results in the run's folder. Without an upload they use their own example data. A zip whose
+        // files are all in one folder: that folder, where OSB's unzip leaves them.
+        inputDir: hasData ? [layout.inputs, checkpoint.inputFolder].filter(Boolean).join('/') : undefined,
         outputDir: layout.outputs,
         results: { notebooks: layout.notebooks, log: layout.log },
         ...(protocol.image ? { image: protocol.image } : {}),
