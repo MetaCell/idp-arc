@@ -88,11 +88,13 @@ researcher's workspace from there.
 
 ### Testing on a sandbox (local only)
 
-Deployments always use EMBER-DANDI. To test on a sandbox instead, add this to
+Deployments use the EMBER-DANDI sandbox (`api-dandi.sandbox.emberarchive.org`; `DEFAULT_DANDI_INSTANCE`
+in `src/core/dandiInstances.ts`, and the `/ember-proxy` upstream in `deploy/resources/default.conf`).
+To test locally on another instance, add this to
 `applications/idp-arc/frontend/.env.local` and restart `yarn start:dev`:
 
 ```bash
-# dandi-sandbox or ember-dandi-sandbox
+# ember-dandi, ember-dandi-sandbox or dandi-sandbox
 VITE_DANDI_INSTANCE=dandi-sandbox
 ```
 

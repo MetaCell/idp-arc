@@ -1,6 +1,7 @@
 // The run (core/use-cases/runProtocol.ts) against in-memory ports. Run: yarn test:unit
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
+import { zipSync } from 'fflate'
 import { canResume, createRunProtocolUseCase } from '../../src/core/use-cases/runProtocol'
 import { RUN_SETTINGS } from '../../src/core/runSettings'
 import type { IWorkspaceApi, ImportResourceInput, StartRunInput, WorkspaceResourceState } from '../../src/core/ports/IWorkspaceApi'
@@ -594,6 +595,19 @@ test('after a reload, a run whose upload was done carries on without the file', 
   assert.equal(count(f.calls, 'upload'), 1, 'not uploaded again')
   assert.equal(last.steps.find((s) => s.id === 'upload')?.detail, 'Done earlier')
   assert.equal(f.runInput()?.inputDir?.endsWith('/inputs'), true, 'the run still reads the upload, not example data')
+})
+
+test('a zip of one folder: the notebooks read that folder in inputs/, also after a reload', async () => {
+  const zip = new File([zipSync({ 'four-choice-samples/a.xlsx': new Uint8Array([1]), 'four-choice-samples/b.xlsx': new Uint8Array([2]),
+    '__MACOSX/four-choice-samples/._a.xlsx': new Uint8Array([3]) })], 'four-choice-samples.zip')
+  const f = fakes()
+  failFirst(f, 'importResource', 1, (_t, input) => input.resourceType === 'e')
+  const first = (await run(f, { file: zip })).at(-1)!
+  assert.equal(first.checkpoint?.inputFolder, 'four-choice-samples')
+
+  const last = (await run(f, { file: null, workspaceId: first.workspaceId, resume: reloaded(first) })).at(-1)!
+  assert.equal(last.phase, 'succeeded', last.error)
+  assert.match(f.runInput()?.inputDir ?? '', /\/inputs\/four-choice-samples$/)
 })
 
 test('notebooks already submitted when the page went are followed, not submitted again', async () => {

@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DANDI_INSTANCES, dandiInstance, isDandiInstanceName, maabcdDandisetFor } from '../../src/core/dandiInstances'
 
-test('EMBER-DANDI when no instance is configured', () => {
+test('EMBER-DANDI sandbox when no instance is configured', () => {
   for (const unset of [undefined, '', '  ']) {
-    assert.deepEqual(dandiInstance(unset), { name: 'ember-dandi', api: 'https://api-dandi.emberarchive.org', web: 'https://dandi.emberarchive.org' })
+    assert.deepEqual(dandiInstance(unset), { name: 'ember-dandi-sandbox', api: 'https://api-dandi.sandbox.emberarchive.org', web: 'https://dandi.sandbox.emberarchive.org' })
   }
 })
 

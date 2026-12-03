@@ -8,7 +8,7 @@ export const DANDI_INSTANCES = {
 
 export type DandiInstanceName = keyof typeof DANDI_INSTANCES
 
-export const DEFAULT_DANDI_INSTANCE: DandiInstanceName = 'ember-dandi'
+export const DEFAULT_DANDI_INSTANCE: DandiInstanceName = 'ember-dandi-sandbox'
 
 export interface DandiInstance {
   name: DandiInstanceName
@@ -19,7 +19,7 @@ export interface DandiInstance {
 
 export const isDandiInstanceName = (name: string): name is DandiInstanceName => Object.hasOwn(DANDI_INSTANCES, name)
 
-/** The instance VITE_DANDI_INSTANCE names; EMBER-DANDI when it is empty. Throws for any other name. */
+/** The instance VITE_DANDI_INSTANCE names; DEFAULT_DANDI_INSTANCE (the EMBER-DANDI sandbox) when it is empty. Throws for any other name. */
 export function dandiInstance(configured?: string): DandiInstance {
   const name = (configured ?? '').trim() || DEFAULT_DANDI_INSTANCE
   if (!isDandiInstanceName(name)) {
