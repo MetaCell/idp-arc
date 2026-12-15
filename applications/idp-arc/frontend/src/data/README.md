@@ -27,7 +27,7 @@ Each upload goes to EMBER-DANDI, in up to two copies:
 |---|---|---|
 | Dandiset | picked in the dialog, or a new one | `maabcdAggregateDandisets` (the instance's), if the researcher shares |
 | Path | `sourcedata/upload-<UTC time>/<file>.zip`, plus the BIDS files made from it | `<OSB user id>/<upload id>/<file>.zip` |
-| Built and signed by | IDP/MAABCD, with the researcher's EMBER login | OSB, with the consortium's `DANDI_API_KEY` |
+| Built and signed by | IDP/MAABCD, with the researcher's EMBER login | OSB, with the consortium's `DANDI_API_KEY` (kept encrypted in OSB) |
 
 Both copies are the same zip: the upload with a `README.md` added (`core/dandisetReadme.ts`) that
 links the researcher's dandiset. Each upload gets its own folder, so uploads never overwrite each

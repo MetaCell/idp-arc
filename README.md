@@ -81,8 +81,9 @@ researcher's workspace from there.
   MAABCD dandiset (`maabcdAggregateDandisetId` in `src/data/protocols.json`). Needs both logins
   (EMBER-DANDI and OSB), `VITE_EMBER_CLIENT_ID`,
   an EMBER-DANDI OAuth application (public client, PKCE) with `<this app's origin>/ember-callback`
-  as a redirect URI, and, for the MAABCD copy, the
-  `DANDI_API_KEY` attribute on the OSB user named by `MAABCD_EMBER_USERNAME` (`container.ts`).
+  as a redirect URI, and, for the MAABCD copy, the consortium's DANDI API key, encrypted, in the
+  `DANDI_API_KEY` attribute of the OSB user `maabcd-consortium` (OSB decrypts it and signs that copy;
+  the browser never sees it).
 - **`bucket`**: a public bucket open for anonymous writes, named by `VITE_UPLOAD_BUCKET_URL`.
   Its CORS must allow PUT from this app's origin. Needs only the OSB login.
 

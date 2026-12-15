@@ -10,18 +10,16 @@ import type {
  * EmberUploadApiClient: OSB's `/dandi/get_upload_urls` and `/dandi/validate_upload`, on the same
  * workspaces API as every other OSB call, with the OSB (Keycloak) token. OSB answers in snake_case.
  *
- * `instance`: the DANDI deployment, by its dandi-cli name (`ember-dandi`).
- * `keyUsername`: the Keycloak user whose key (attribute `DANDI_API_KEY`) OSB signs with.
+ * `instance`: the DANDI deployment, by its dandi-cli name (`ember-dandi`). OSB signs with the key it
+ * holds for that deployment.
  */
 export class EmberUploadApiClient implements IEmberUploadApi {
   private readonly baseApiUrl: string
   private readonly instance: string
-  private readonly keyUsername: string
 
-  constructor(baseApiUrl: string, instance: string, keyUsername: string) {
+  constructor(baseApiUrl: string, instance: string) {
     this.baseApiUrl = baseApiUrl
     this.instance = instance
-    this.keyUsername = keyUsername
   }
 
   private async post<T>(token: string, path: string, body: unknown, what: string): Promise<T> {
@@ -46,7 +44,6 @@ export class EmberUploadApiClient implements IEmberUploadApi {
       blob_id?: string | null
     }>(token, '/dandi/get_upload_urls', {
       instance: this.instance,
-      username: this.keyUsername,
       dandiset_id: input.dandisetId,
       filename: input.filename,
       size: input.size,
@@ -65,7 +62,6 @@ export class EmberUploadApiClient implements IEmberUploadApi {
     const body = await this.post<{ asset_id: string; asset_path: string; download_url: string }>(
       token, '/dandi/validate_upload', {
         instance: this.instance,
-        username: this.keyUsername,
         dandiset_id: input.dandisetId,
         path: input.path,
         ...(input.uploadId ? { upload_id: input.uploadId } : {}),
