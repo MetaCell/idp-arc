@@ -51,9 +51,8 @@ export const UPLOAD_BACKEND: UploadBackend = import.meta.env.VITE_UPLOAD_BACKEND
  *  the researcher's uploads go, and which of a protocol's MAABCD dandisets the copy goes to. */
 export const DANDI_INSTANCE = dandiInstance(import.meta.env.DEV ? import.meta.env.VITE_DANDI_INSTANCE : undefined)
 const { api: EMBER_API_ORIGIN, web: EMBER_WEB_ORIGIN } = DANDI_INSTANCE
-/** The OSB (Keycloak) user whose key (user attribute `DANDI_API_KEY`) signs the copy into the
- *  protocol's MAABCD dandiset, on the same instance (dandi-cli's name for it). */
-const MAABCD_EMBER_USERNAME = 'maabcd-consortium'
+/** The instance (dandi-cli's name for it) of the protocol's MAABCD dandiset the copy goes to; OSB
+ *  signs it with the consortium key it holds for that instance. */
 const MAABCD_DANDI_INSTANCE = DANDI_INSTANCE.name
 /** Same-origin path for the browser's own EMBER calls (Vite proxy in dev, nginx deployed): EMBER's
  *  token response carries no CORS headers. */
@@ -92,7 +91,7 @@ const protocolDandisets = createProtocolDandisetsUseCases({
 
 /** Where uploads go before OSB imports them (UPLOAD_BACKEND): EMBER-DANDI, or the public bucket. */
 export const objectStore: IObjectStore = UPLOAD_BACKEND === 'ember'
-  ? createEmberObjectStore(authClient, emberAuth, emberDirect, new EmberUploadApiClient(WORKSPACES_API, MAABCD_DANDI_INSTANCE, MAABCD_EMBER_USERNAME), protocolDandisets, EMBER_API_ORIGIN, EMBER_WEB_ORIGIN)
+  ? createEmberObjectStore(authClient, emberAuth, emberDirect, new EmberUploadApiClient(WORKSPACES_API, MAABCD_DANDI_INSTANCE), protocolDandisets, EMBER_API_ORIGIN, EMBER_WEB_ORIGIN)
   : new PublicBucketObjectStore(import.meta.env.VITE_UPLOAD_BUCKET_URL)
 
 // ─── Use-cases (injected with their concrete dependencies) ────────────────────
